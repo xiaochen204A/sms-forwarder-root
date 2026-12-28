@@ -64,9 +64,12 @@ JAVA_HOME=/path/to/jdk ANDROID_SDK=/path/to/android-sdk ./build.sh
 | `KeepAliveService.java` | 前台保活服务 |
 | `BootReceiver.java` | 开机自启 |
 | `Prefs.java` / `LogStore.java` | 配置与日志 |
+| `ModernHookMain.java` / `LegacyHookMain.java` / `SmsHookLogic.java` | LSPosed Hook 入口（现代 libxposed API + 旧版兼容）与短信入库 Hook 逻辑 |
+| `HookSmsReceiver.java` / `SentResultReceiver.java` | Hook 转发回 App 进程处理；记录短信实际发送结果 |
 
 ## 更新记录
 
 - v1.1：修复 Android 12+ 长短信转发失败 `getGroupIdLevel1`（`divideMessage` 需 READ_PHONE_STATE），改为自研分段 + 补授该权限；双卡用默认短信卡发送；日志新增实际发送结果。
 - v2.0：新增 LSPosed 模块模式。Hook 电话存储（com.android.providers.telephony）的 SmsProvider.insert，短信入库即转发，不依赖广播权限/保活。界面可切换 LSP / 普通广播 / 两者，默认 LSP。LSPosed 中启用模块、作用域勾选「电话存储」后重启生效，界面会显示模块是否已激活。
 - v2.1：修复 LSP 模式无日志/不转发。Hook 改为把短信广播回 App 进程转发（配置/日志/去重统一，避免 Hook 进程读不到设置静默失败）；兼容 insert 三参签名与 bulkInsert；LSP 未激活时自动临时用广播转发并在日志提示；新增一键诊断按钮。
+- v2.2：迁移到现代 libxposed API（101/102），同时保留旧版 Xposed API 兼容入口。已在 Android 17 + 澎湃 OS 4（HyperOS 4）、Root + LSPosed 环境实测可用。
